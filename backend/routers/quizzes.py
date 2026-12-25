@@ -19,18 +19,14 @@ from sqlalchemy import select
 from pydantic import BaseModel, Field
 from typing import Optional, List, Any, Dict, Literal
 from datetime import datetime
-import httpx
-import json
 import os
 from dotenv import load_dotenv
 
 from models import User, Quiz, Class, Enrollment, Submission
 from dependencies import get_db, get_current_user, require_teacher, require_student
+from openrouter import chat_completion, extract_json_payload
 
 load_dotenv()
-
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-OPENROUTER_MODEL   = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
 
 router = APIRouter(prefix="/quizzes", tags=["Quizzes"])
 
@@ -153,56 +149,15 @@ Example output:
 
 async def call_openrouter(prompt: str) -> List[dict]:
     """
-    Sends the prompt to OpenRouter API and parses the JSON response.
-    OpenRouter is like a unified gateway to many AI models (GPT, Claude, Llama etc.)
+    Sends the prompt to OpenRouter API via shared server-side helper and parses the JSON list.
     """
-    headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
-        "Content-Type":  "application/json",
-        "HTTP-Referer":  "https://assessiq.app",
-        "X-Title":       "AssessIQ",
-    }
-    payload = {
-        "model": OPENROUTER_MODEL,
-        "messages": [
-            {"role": "user", "content": prompt}
-        ],
-        "temperature": 0.7,
-        "max_tokens": 4096,   # capped — default was 65535 which exceeds free credits
-    }
-
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers=headers,
-            json=payload,
-        )
-
-    if response.status_code != 200:
-        raise HTTPException(
-            status_code=502,
-            detail=f"AI service error: {response.status_code} — {response.text[:200]}"
-        )
-
-    data    = response.json()
-    content = data["choices"][0]["message"]["content"].strip()
-
-    # Remove any markdown code blocks if model added them
-    if content.startswith("```"):
-        content = content.split("```")[1]
-        if content.startswith("json"):
-            content = content[4:]
-
-    try:
-        questions = json.loads(content)
-        if not isinstance(questions, list):
-            raise ValueError("Expected a JSON array")
-        return questions
-    except (json.JSONDecodeError, ValueError) as e:
-        raise HTTPException(
-            status_code=502,
-            detail=f"AI returned invalid JSON. Try again. Error: {str(e)}"
-        )
+    content = await chat_completion(
+        [{"role": "user", "content": prompt}],
+        temperature=0.7,
+        max_tokens=4096,
+        timeout=60.0,
+    )
+    return extract_json_payload(content, list)
 
 
 # ─────────────────────────────────────────────

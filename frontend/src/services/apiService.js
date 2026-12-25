@@ -222,6 +222,35 @@ export const apiService = {
         linkChild: async (data) => handleResponse(await fetch(`${BASE_URL}/parent/link-child`, { 
             method: 'POST', headers: getHeaders(true), body: JSON.stringify(data) 
         }))
+    },
+
+    // server-side AI endpoints (keeps OpenRouter API key strictly on backend)
+    ai: {
+        tutor: async (question, contextData = null) => handleResponse(await fetch(`${BASE_URL}/ai/tutor`, {
+            method: 'POST',
+            headers: getHeaders(true),
+            body: JSON.stringify({ question, context_data: contextData })
+        })),
+        gradeSubjective: async (questionText, studentAnswer, maxMarks) => handleResponse(await fetch(`${BASE_URL}/ai/grade-subjective`, {
+            method: 'POST',
+            headers: getHeaders(true),
+            body: JSON.stringify({
+                question_text: questionText,
+                student_answer: studentAnswer || '',
+                max_marks: parseFloat(maxMarks) || 1
+            })
+        })),
+        generatePractice: async (topic, type, difficulty, totalMarks, rawTextContext = null) => handleResponse(await fetch(`${BASE_URL}/ai/generate-practice`, {
+            method: 'POST',
+            headers: getHeaders(true),
+            body: JSON.stringify({
+                topic,
+                type,
+                difficulty,
+                total_marks: parseFloat(totalMarks) || 20,
+                raw_text_context: rawTextContext
+            })
+        })),
     }
 };
 

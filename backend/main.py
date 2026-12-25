@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from database import create_all_tables
-from routers import auth, classes, documents, quizzes, submissions, admin, parent
+from routers import auth, classes, documents, quizzes, submissions, admin, parent, ai
 
 
 # ─────────────────────────────────────────────
@@ -84,6 +84,7 @@ app.include_router(quizzes.router)
 app.include_router(submissions.router)
 app.include_router(admin.router)
 app.include_router(parent.router)
+app.include_router(ai.router)
 
 
 # ─────────────────────────────────────────────
