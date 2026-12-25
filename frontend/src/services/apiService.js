@@ -226,10 +226,10 @@ export const apiService = {
 
     // server-side AI endpoints (keeps OpenRouter API key strictly on backend)
     ai: {
-        tutor: async (question, contextData = null) => handleResponse(await fetch(`${BASE_URL}/ai/tutor`, {
+        tutor: async (question) => handleResponse(await fetch(`${BASE_URL}/ai/tutor`, {
             method: 'POST',
             headers: getHeaders(true),
-            body: JSON.stringify({ question, context_data: contextData })
+            body: JSON.stringify({ question })
         })),
         gradeSubjective: async (questionText, studentAnswer, maxMarks) => handleResponse(await fetch(`${BASE_URL}/ai/grade-subjective`, {
             method: 'POST',

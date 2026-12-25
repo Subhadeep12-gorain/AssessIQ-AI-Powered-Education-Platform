@@ -45,9 +45,9 @@ export const aiService = {
     /**
      * Context-Aware AI Tutor via backend `/ai/tutor`.
      */
-    async askTutor(question, userRole, contextData) {
+    async askTutor(question) {
         try {
-            const response = await apiService.ai.tutor(question, contextData);
+            const response = await apiService.ai.tutor(question);
             return response.reply;
         } catch (error) {
             console.error("AI Tutor Error:", error);

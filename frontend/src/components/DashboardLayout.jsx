@@ -79,14 +79,7 @@ const DashboardLayout = ({
     setTutorLoading(true);
 
     try {
-      // Gather context for the AI
-      const contextData = {
-        classes: JSON.parse(localStorage.getItem('classes') || '[]'),
-        assessments: JSON.parse(localStorage.getItem('assessments') || '[]'),
-        submissions: JSON.parse(localStorage.getItem('submissions') || '[]')
-      };
-      
-      const reply = await aiService.askTutor(msg, user?.role || 'Unknown User', contextData);
+      const reply = await aiService.askTutor(msg);
       setTutorMessages(prev => [...prev, { role: 'ai', text: reply }]);
     } catch (err) {
       console.error('AI Tutor API failed:', err);
