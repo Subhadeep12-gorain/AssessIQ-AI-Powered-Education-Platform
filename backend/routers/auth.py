@@ -10,7 +10,7 @@ Endpoints:
 Key concepts used here:
   - passlib  → hashes passwords with bcrypt
   - jose     → creates and verifies JWT tokens
-  - Pydantic → validates all incoming request data (this is the 40% error drop!)
+  - Pydantic → validates all incoming request data
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -42,7 +42,6 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 # PYDANTIC SCHEMAS (Request & Response models)
 # These are the Pydantic models that enforce strict input validation.
 # A wrong `role` or missing `email` gets rejected HERE — never reaches the DB.
-# This is the foundation of the "40% error drop" CV point.
 # ─────────────────────────────────────────────
 
 class RegisterRequest(BaseModel):
